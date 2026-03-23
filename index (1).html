@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#007b74"/>
+<title>AGB Data Network</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --teal:#007b74;--teal-dark:#005f5a;--mtn:#F7941D;--at:#0057A8;
+  --telecel:#9B1B30;--bulk:#1A4A47;--green:#1a7a3f;--yellow:#d4a017;
+  --text:#1a1a2e;--muted:#6b7280;--bg:#f4f6f8;--white:#fff;--radius:16px;
+}
+html,body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;max-width:430px;margin:0 auto;overflow-x:hidden}
+
+.header{background:var(--teal);padding:16px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header-title{color:white;font-weight:700;font-size:17px}
+.header-sub{color:rgba(255,255,255,0.75);font-size:11px}
+.menu-btn{background:rgba(255,255,255,0.15);border:none;color:white;width:38px;height:38px;border-radius:10px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.wallet-badge{background:var(--green);color:white;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200}
+.overlay.open{display:block}
+.side-menu{position:fixed;top:0;left:-280px;width:280px;height:100%;background:var(--teal);z-index:300;transition:left 0.3s ease;overflow-y:auto}
+.side-menu.open{left:0}
+.menu-header{background:var(--teal-dark);padding:20px 18px 16px;display:flex;align-items:center;gap:12px}
+.menu-avatar{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:22px}
+.menu-name{color:white;font-weight:700;font-size:15px}
+.menu-role{color:rgba(255,255,255,0.7);font-size:11px}
+.menu-items{padding:8px 0}
+.menu-item{display:flex;align-items:center;gap:14px;padding:15px 20px;color:white;font-size:14px;font-weight:500;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.08);text-decoration:none;transition:background 0.2s}
+.menu-item:active{background:rgba(255,255,255,0.1)}
+.menu-item span{font-size:18px}
+.menu-wallet{padding:14px 20px;display:flex;align-items:center;gap:10px;color:white;font-size:14px;border-top:1px solid rgba(255,255,255,0.15);flex-wrap:wrap;gap:8px}
+.menu-wallet-amt{background:var(--yellow);color:#1a1a2e;font-weight:800;padding:4px 12px;border-radius:16px;font-size:14px}
+.menu-wa-btn{margin:12px 16px 16px;background:var(--yellow);color:#1a1a2e;border:none;border-radius:12px;padding:14px;font-family:'Poppins',sans-serif;font-weight:700;font-size:14px;cursor:pointer;width:calc(100% - 32px);letter-spacing:0.5px}
+
+.page{display:none;padding-bottom:24px}
+.page.active{display:block}
+
+.stats-grid{display:grid;grid-template-columns:1fr;gap:14px;padding:18px}
+.stat-card{background:white;border-radius:var(--radius);padding:22px 20px;position:relative;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.06)}
+.stat-card::after{content:'';position:absolute;right:-20px;top:-20px;width:90px;height:90px;border-radius:50%;opacity:0.07}
+.stat-card.green::after{background:var(--green)}
+.stat-card.teal::after{background:var(--teal)}
+.stat-card.yellow::after{background:var(--yellow)}
+.stat-num{font-size:32px;font-weight:800;line-height:1}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:6px}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:6px}
+.stat-card.green .stat-num{color:var(--green)}
+.stat-card.teal .stat-num{color:var(--teal)}
+.stat-card.yellow .stat-num{color:var(--yellow)}
+
+.notice{background:#fff3cd;border-left:4px solid var(--yellow);margin:14px 18px 6px;border-radius:0 10px 10px 0;padding:10px 14px;font-size:12px;color:#856404;line-height:1.6}
+.network-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 18px 18px}
+.net-card{border-radius:var(--radius);padding:24px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;transition:transform 0.15s;box-shadow:0 3px 14px rgba(0,0,0,0.12)}
+.net-card:active{transform:scale(0.96)}
+.net-card.mtn{background:var(--mtn)}
+.net-card.at{background:var(--at)}
+.net-card.telecel{background:var(--telecel)}
+.net-card.bulk{background:var(--bulk)}
+.net-icon{font-size:36px;line-height:1}
+.net-name{color:white;font-weight:700;font-size:15px;text-align:center}
+.net-btn{background:var(--green);color:white;border:none;border-radius:10px;padding:9px 18px;font-family:'Poppins',sans-serif;font-weight:700;font-size:11px;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px}
+
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:400;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:white;border-radius:24px 24px 0 0;padding:24px 20px 40px;width:100%;max-width:430px;animation:slideUp 0.3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.modal-title{font-size:18px;font-weight:800}
+.modal-close-btn{background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:20px}
+.form-label{font-size:13px;font-weight:600;margin-bottom:6px;display:block}
+.form-input{width:100%;border:1.5px solid #e5e7eb;border-radius:12px;padding:13px 14px;font-family:'Poppins',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;margin-bottom:16px}
+.form-input:focus{border-color:var(--teal)}
+.form-select{width:100%;border:1.5px solid #e5e7eb;border-radius:12px;padding:13px 14px;font-family:'Poppins',sans-serif;font-size:14px;outline:none;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7280' stroke-width='1.5' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer;margin-bottom:20px}
+.form-select:focus{border-color:var(--teal)}
+.pay-btn{width:100%;background:var(--at);color:white;border:none;border-radius:14px;padding:15px;font-family:'Poppins',sans-serif;font-weight:700;font-size:15px;cursor:pointer}
+.pay-btn:disabled{opacity:0.5;cursor:not-allowed}
+.status-msg{text-align:center;padding:12px;border-radius:12px;font-size:13px;font-weight:600;margin-top:12px;display:none}
+.status-msg.success{background:#d1fae5;color:#065f46;display:block}
+.status-msg.error{background:#fee2e2;color:#991b1b;display:block}
+.status-msg.loading{background:#e0f2fe;color:#0369a1;display:block}
+
+.orders-list{padding:18px;display:flex;flex-direction:column;gap:12px}
+.order-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:0 2px 10px rgba(0,0,0,0.05)}
+.order-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.order-network{font-size:13px;font-weight:700}
+.order-status{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.order-status.completed{background:#d1fae5;color:#065f46}
+.order-status.pending{background:#fef3c7;color:#92400e}
+.order-status.failed{background:#fee2e2;color:#991b1b}
+.order-phone{font-size:13px;color:var(--muted)}
+.order-price{font-size:12px;color:var(--muted);margin-top:4px}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-state div{font-size:40px;margin-bottom:10px}
+.section-hdr{padding:18px 18px 6px;font-weight:700;font-size:16px}
+.loading-spinner{text-align:center;padding:30px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+<div class="side-menu" id="sideMenu">
+  <div class="menu-header">
+    <div class="menu-avatar">👤</div>
+    <div>
+      <div class="menu-name">AGB DATA NETWORK</div>
+      <div class="menu-role">Agent Account</div>
+    </div>
+  </div>
+  <div class="menu-items">
+    <a class="menu-item" onclick="showPage('buy');closeMenu()"><span>🏠</span> Buy Data (Agent)</a>
+    <a class="menu-item" onclick="showPage('orders');closeMenu()"><span>🛒</span> My Orders</a>
+    <a class="menu-item" onclick="showPage('dashboard');closeMenu()"><span>👛</span> Wallet Topup</a>
+    <a class="menu-item" href="#"><span>🔄</span> Verify Payment</a>
+    <a class="menu-item" href="#"><span>🔍</span> Track Order</a>
+    <a class="menu-item" href="#"><span>👥</span> Join Agent Group</a>
+    <a class="menu-item" href="#"><span>🔒</span> Logout</a>
+  </div>
+  <div class="menu-wallet">
+    <span>💳</span><span>Wallet:</span>
+    <span class="menu-wallet-amt" id="menuBalance">Loading...</span>
+  </div>
+  <button class="menu-wa-btn" onclick="window.open('https://wa.me/233257713457','_blank')">WHATSAPP ADMIN</button>
+</div>
+
+<div class="header">
+  <div>
+    <div class="header-title">AGB DATA NETWORK</div>
+    <div class="header-sub" id="pageTitle">Dashboard</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="wallet-badge" id="headerBalance">&#8373;--</div>
+    <button class="menu-btn" onclick="openMenu()">&#9776;</button>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="stats-grid">
+    <div class="stat-card green">
+      <div class="stat-num" id="dash-orders">&#8212;</div>
+      <div class="stat-label">Completed Orders</div>
+      <div class="stat-sub" id="dash-pending">Approved: 0 &nbsp;|&nbsp; In Progress: 0</div>
+    </div>
+    <div class="stat-card teal">
+      <div class="stat-num" id="dash-sales">&#8212;</div>
+      <div class="stat-label">Total Sales</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-num" id="dash-wallet">&#8212;</div>
+      <div class="stat-label">Wallet Balance</div>
+    </div>
+  </div>
+</div>
+
+<!-- BUY DATA -->
+<div class="page" id="page-buy">
+  <div class="notice">&#9888;&#65039; Data delivery is not instant. Report undelivered orders within 24hrs. Wrong number/package is not refundable.</div>
+  <div class="network-grid">
+    <div class="net-card mtn" onclick="openModal('MTN','MTN Data')">
+      <div class="net-icon">&#128246;</div>
+      <div class="net-name">MTN Data</div>
+      <button class="net-btn">BUY DATA</button>
+    </div>
+    <div class="net-card at" onclick="openModal('AT','AirtelTigo')">
+      <div class="net-icon">&#128246;</div>
+      <div class="net-name">AirtelTigo</div>
+      <button class="net-btn">BUY DATA</button>
+    </div>
+    <div class="net-card telecel" onclick="openModal('TELECEL','Telecel Data')">
+      <div class="net-icon">&#128246;</div>
+      <div class="net-name">Telecel Data</div>
+      <button class="net-btn">BUY DATA</button>
+    </div>
+    <div class="net-card bulk" onclick="openModal('BULK','Bulk Orders')">
+      <div class="net-icon">&#128Shopping;</div>
+      <div class="net-name">Bulk Orders</div>
+      <button class="net-btn">CLICK HERE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS -->
+<div class="page" id="page-orders">
+  <div class="section-hdr">My Orders</div>
+  <div class="orders-list" id="ordersList">
+    <div class="loading-spinner">Loading orders...</div>
+  </div>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-title" id="modalTitle">MTN Data</div>
+      <button class="modal-close-btn" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div class="modal-sub">Fill out the details below</div>
+    <label class="form-label">Beneficiary Number</label>
+    <input class="form-input" id="phoneInput" type="tel" placeholder="e.g. 054xxxxxxxx" maxlength="10"/>
+    <label class="form-label">Select Data Package</label>
+    <select class="form-select" id="packageSelect">
+      <option value="">Select package</option>
+    </select>
+    <button class="pay-btn" id="payBtn" onclick="placeOrder()">Proceed to Payment</button>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'tera_live_21534d01469b5920603d339a459755d8';
+const BASE = 'https://idatagh.com/api/user';
+let currentNetwork = '';
+
+const hdrs = {'Content-Type':'application/json','Authorization':'Token ' + API_KEY};
+
+const fallback = {
+  MTN:[
+    {id:'mtn-1gb-1day',label:'1GB - 1 Day - GHS 3.00'},
+    {id:'mtn-2gb-3day',label:'2GB - 3 Days - GHS 5.00'},
+    {id:'mtn-5gb-7day',label:'5GB - 7 Days - GHS 10.00'},
+    {id:'mtn-10gb-30day',label:'10GB - 30 Days - GHS 18.00'},
+    {id:'mtn-20gb-30day',label:'20GB - 30 Days - GHS 32.00'},
+    {id:'mtn-50gb-30day',label:'50GB - 30 Days - GHS 70.00'}
+  ],
+  AT:[
+    {id:'at-1gb-1day',label:'1GB - 1 Day - GHS 2.50'},
+    {id:'at-2gb-3day',label:'2GB - 3 Days - GHS 4.50'},
+    {id:'at-5gb-7day',label:'5GB - 7 Days - GHS 9.00'},
+    {id:'at-10gb-30day',label:'10GB - 30 Days - GHS 16.00'},
+    {id:'at-20gb-30day',label:'20GB - 30 Days - GHS 28.00'},
+    {id:'at-50gb-30day',label:'50GB - 30 Days - GHS 60.00'}
+  ],
+  TELECEL:[
+    {id:'tc-1gb-1day',label:'1GB - 1 Day - GHS 3.00'},
+    {id:'tc-5gb-7day',label:'5GB - 7 Days - GHS 10.00'},
+    {id:'tc-10gb-30day',label:'10GB - 30 Days - GHS 18.00'},
+    {id:'tc-20gb-30day',label:'20GB - 30 Days - GHS 30.00'}
+  ],
+  BULK:[
+    {id:'bulk-50gb',label:'50GB Bulk - GHS 65.00'},
+    {id:'bulk-100gb',label:'100GB Bulk - GHS 120.00'},
+    {id:'bulk-200gb',label:'200GB Bulk - GHS 220.00'}
+  ]
+};
+
+async function loadDashboard(){
+  try{
+    const r = await fetch(BASE+'/dashboard/',{headers:hdrs});
+    if(r.ok){
+      const d = await r.json();
+      const orders = d.completed_orders != null ? d.completed_orders : (d.completedOrders != null ? d.completedOrders : '—');
+      const sales = d.total_sales || d.totalSales;
+      const wallet = d.wallet_balance || d.walletBalance;
+      document.getElementById('dash-orders').textContent = orders;
+      document.getElementById('dash-sales').textContent = sales ? 'GHS '+parseFloat(sales).toFixed(2) : '—';
+      if(wallet) setBalance(wallet);
+      return;
+    }
+  }catch(e){}
+  try{
+    const r2 = await fetch(BASE+'/profile/',{headers:hdrs});
+    if(r2.ok){
+      const d=await r2.json();
+      if(d.wallet_balance||d.balance) setBalance(d.wallet_balance||d.balance);
+    }
+  }catch(e){}
+}
+
+function setBalance(val){
+  const b = 'GHS '+parseFloat(val).toFixed(2);
+  document.getElementById('headerBalance').textContent = b;
+  document.getElementById('menuBalance').textContent = b;
+  document.getElementById('dash-wallet').textContent = b;
+}
+
+async function loadOrders(){
+  const list = document.getElementById('ordersList');
+  list.innerHTML = '<div class="loading-spinner">Loading orders...</div>';
+  try{
+    const r = await fetch(BASE+'/orders/',{headers:hdrs});
+    if(r.ok){
+      const d = await r.json();
+      const orders = Array.isArray(d) ? d : (d.results || d.orders || []);
+      if(!orders.length){
+        list.innerHTML='<div class="empty-state"><div>📋</div>No orders yet</div>';
+        return;
+      }
+      list.innerHTML='';
+      orders.forEach(function(o){
+        const s=(o.status||'').toLowerCase();
+        const cls=s.indexOf('complet')>=0?'completed':s.indexOf('pend')>=0?'pending':'failed';
+        const el=document.createElement('div');
+        el.className='order-card';
+        const date=(o.created_at||o.date||'').split('T')[0]||'';
+        el.innerHTML=
+          '<div class="order-top">'+
+            '<div class="order-network">'+(o.network||'')+' · '+(o.data_plan||o.plan||o.package||'')+'</div>'+
+            '<span class="order-status '+cls+'">'+(o.status||'—')+'</span>'+
+          '</div>'+
+          '<div class="order-phone">📱 '+(o.mobile_number||o.phone||o.beneficiary||'—')+'</div>'+
+          '<div class="order-price">GHS '+(o.amount||o.price||'—')+' · '+date+'</div>';
+        list.appendChild(el);
+      });
+      return;
+    }
+  }catch(e){}
+  list.innerHTML='<div class="empty-state"><div>⚠️</div>Could not load orders</div>';
+}
+
+async function loadPackages(net){
+  const sel=document.getElementById('packageSelect');
+  sel.innerHTML='<option value="">Loading...</option>';
+  try{
+    const r=await fetch(BASE+'/data-plans/?network='+net,{headers:hdrs});
+    if(r.ok){
+      const d=await r.json();
+      const plans=Array.isArray(d)?d:(d.results||d.plans||[]);
+      if(plans.length){
+        sel.innerHTML='<option value="">Select package</option>';
+        plans.forEach(function(p){
+          const o=document.createElement('option');
+          o.value=p.id||p.plan_id||p.data_plan||p.value;
+          o.textContent=p.name||p.label||(p.size||p.data||'')+' - '+(p.validity||'')+' - GHS '+(p.price||p.amount||'');
+          sel.appendChild(o);
+        });
+        return;
+      }
+    }
+  }catch(e){}
+  sel.innerHTML='<option value="">Select package</option>';
+  (fallback[net]||[]).forEach(function(p){
+    const o=document.createElement('option');
+    o.value=p.id;
+    o.textContent=p.label;
+    sel.appendChild(o);
+  });
+}
+
+async function placeOrder(){
+  const phone=document.getElementById('phoneInput').value.trim();
+  const pkg=document.getElementById('packageSelect').value;
+  if(!phone||phone.length<10){showStatus('error','Enter a valid 10-digit phone number');return;}
+  if(!pkg){showStatus('error','Please select a data package');return;}
+  const btn=document.getElementById('payBtn');
+  btn.disabled=true;
+  showStatus('loading','Processing your order...');
+  try{
+    const r=await fetch(BASE+'/buy-data/',{
+      method:'POST',
+      headers:hdrs,
+      body:JSON.stringify({network:currentNetwork,mobile_number:phone,phone_number:phone,data_plan:pkg,bypass:false})
+    });
+    const d=await r.json();
+    if(r.ok&&(d.success||d.status==='success'||d.id||d.order_id)){
+      showStatus('success','Order placed! Check My Orders for updates.');
+      setTimeout(closeModal,2500);
+    } else {
+      showStatus('error',d.message||d.detail||d.error||'Order failed. Please retry.');
+    }
+  }catch(e){
+    showStatus('error','Connection error. Please check your internet.');
+  }
+  btn.disabled=false;
+}
+
+function showStatus(type,text){
+  const el=document.getElementById('statusMsg');
+  el.className='status-msg '+type;
+  el.textContent=text;
+}
+
+function openModal(net,name){
+  currentNetwork=net;
+  document.getElementById('modalTitle').textContent=name;
+  document.getElementById('phoneInput').value='';
+  document.getElementById('statusMsg').className='status-msg';
+  document.getElementById('payBtn').disabled=false;
+  loadPackages(net);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+document.getElementById('modalOverlay').addEventListener('click',function(e){
+  if(e.target===this) closeModal();
+});
+
+function openMenu(){
+  document.getElementById('sideMenu').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeMenu(){
+  document.getElementById('sideMenu').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+var titles={dashboard:'Dashboard',buy:'Buy Data (Agent)',orders:'My Orders'};
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('pageTitle').textContent=titles[name]||name;
+  if(name==='orders') loadOrders();
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
